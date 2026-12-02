@@ -1,0 +1,107 @@
+# Запуск всего стенда: docker compose up --build
+# Снаружи доступны API Gateway (8080), Eureka (8761) и Config Server (8888);
+# бизнес-сервисы доступны только через шлюз.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+
+  config-server:
+    build:
+      context: .
+      args:
+        MODULE: config-server
+    restart: on-failure
+    ports:
+      - "8888:8888"
+
+  eureka-server:
+    build:
+      context: .
+      args:
+        MODULE: eureka-server
+    depends_on:
+      config-server:
+        condition: service_started
+    restart: on-failure
+    ports:
+      - "8761:8761"
+
+  user-service:
+    build:
+      context: .
+      args:
+        MODULE: user-service
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      CONFIG_SERVER_URL: http://config-server:8888
+    depends_on:
+      postgres:
+        condition: service_healthy
+      config-server:
+        condition: service_started
+      eureka-server:
+        condition: service_started
+    restart: on-failure
+
+  catalog-service:
+    build:
+      context: .
+      args:
+        MODULE: catalog-service
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      CONFIG_SERVER_URL: http://config-server:8888
+    depends_on:
+      postgres:
+        condition: service_healthy
+      config-server:
+        condition: service_started
+      eureka-server:
+        condition: service_started
+    restart: on-failure
+
+  order-service:
+    build:
+      context: .
+      args:
+        MODULE: order-service
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      CONFIG_SERVER_URL: http://config-server:8888
+    depends_on:
+      postgres:
+        condition: service_healthy
+      config-server:
+        condition: service_started
+      eureka-server:
+        condition: service_started
+    restart: on-failure
+
+  api-gateway:
+    build:
+      context: .
+      args:
+        MODULE: api-gateway
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      CONFIG_SERVER_URL: http://config-server:8888
+    depends_on:
+      config-server:
+        condition: service_started
+      eureka-server:
+        condition: service_started
+    restart: on-failure
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
