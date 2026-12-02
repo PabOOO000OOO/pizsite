@@ -1,0 +1,26 @@
+# Общие настройки для ВСЕХ сервисов (отдаются Config Server-ом)
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  # В реальном проекте хранится в секретах (Vault / переменные окружения), здесь - для учебного стенда
+  secret: change-me-please-change-me-please-0123456789-secret-key
+  expiration-minutes: 120
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,loggers
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    root: INFO
+    com.example.shop: DEBUG

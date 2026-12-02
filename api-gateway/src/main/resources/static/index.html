@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supercalifragilisticexpialidocious — Pizzeria</title>
+<link rel="icon" href="img/pizza-pepperoni.webp">
+<style>
+  /* Палитра: Hunyadi yellow / Auburn / Dark slate gray / Vanilla (самый светлый — на фон) */
+  :root { --yellow: #E09F3E; --red: #9E2A2B; --slate: #335C67; --vanilla: #FFF3B0;
+          --card: rgba(255,248,205,.92); --serif: 'Rockwell', 'Cooper Black', Georgia, serif; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font-family: Arial, sans-serif; color: var(--slate);
+         background: linear-gradient(rgba(255,243,176,.55), rgba(255,243,176,.55)), var(--vanilla) url(img/bg-diner.webp) center 35% / cover fixed;
+         min-height: 100vh; display: flex; flex-direction: column; }
+  h1, h2, h3 { font-family: var(--serif); color: var(--red); }
+  a { color: var(--red); }
+  .checker { height: 14px; background: repeating-conic-gradient(var(--red) 0 25%, var(--vanilla) 0 50%) 0 0 / 28px 28px; }
+
+  header .top { max-width: 1100px; margin: 0 auto; padding: 8px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header .logo img { height: 112px; display: block; }
+  header .user { margin-left: auto; display: flex; gap: 10px; align-items: center; font-weight: bold; }
+  header nav { background: var(--slate); }
+  header nav .in { max-width: 1100px; margin: 0 auto; padding: 0 20px; display: flex; flex-wrap: wrap; }
+  header nav a { color: var(--vanilla); text-decoration: none; padding: 12px 16px; font-weight: bold; border-bottom: 4px solid transparent; }
+  header nav a:hover { background: rgba(255,255,255,.1); }
+  header nav a.active { border-bottom-color: var(--yellow); }
+  main { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 16px 20px 32px; }
+  footer { background: var(--slate); color: var(--vanilla); text-align: center; padding: 0 20px 22px; overflow-wrap: anywhere; }
+  footer a { color: var(--yellow); }
+
+  button, .btn { background: var(--red); color: var(--vanilla); border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer;
+                 font-size: 14px; font-weight: bold; text-decoration: none; display: inline-block; }
+  button:hover, .btn:hover { filter: brightness(1.15); }
+  button.light { background: var(--slate); color: var(--vanilla); }
+  button.ghost { background: transparent; color: var(--slate); border: 2px solid var(--slate); }
+  button:disabled { background: #b9a98a; cursor: default; filter: none; }
+  input, select { padding: 8px; border: 2px solid var(--slate); border-radius: 6px; font-size: 14px; background: #fffbe0; color: var(--slate); }
+  #msg { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+  #msg div { padding: 10px 14px; border-radius: 8px; margin-top: 10px; font-weight: bold; }
+  .err { background: var(--red); color: var(--vanilla); } .ok { background: var(--slate); color: var(--vanilla); }
+  fieldset { background: var(--card); border: 2px solid var(--slate); border-radius: 10px; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; background: var(--card); }
+  td, th { border: 1px solid rgba(51,92,103,.4); padding: 6px 10px; text-align: left; }
+  th { background: var(--slate); color: var(--vanilla); }
+  .thumb { width: 44px; height: 44px; object-fit: contain; vertical-align: middle; margin-right: 8px; }
+
+  /* ---------- карусель ---------- */
+  .carousel { position: relative; display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+  .carousel .arrow { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; font-size: 22px; padding: 0; background: var(--slate); }
+  .viewport { overflow: hidden; flex: 1; border-radius: 16px; border: 3px solid var(--slate); }
+  .track { display: flex; transition: transform .5s ease; }
+  .slide { flex: 0 0 100%; min-height: 300px; padding: 28px 36px; display: flex; align-items: center; gap: 24px;
+           position: relative; overflow: hidden; }
+  .slide .txt { flex: 1; }
+  .slide h2 { font-size: 32px; margin: 0 0 10px; color: inherit; }
+  .slide p { font-size: 17px; margin: 0 0 16px; }
+  .slide img.pic { height: 250px; max-width: 42%; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
+  .slide img.pic.poster { height: 260px; border-radius: 8px; transform: rotate(3deg); border: 4px solid var(--vanilla); }
+  .slide .big { font-size: 130px; }
+  .theme-red { background: var(--red); color: var(--vanilla); }
+  .theme-yellow { background: var(--yellow); color: var(--slate); }
+  .theme-slate { background: var(--slate); color: var(--vanilla); }
+  .theme-red .btn { background: var(--vanilla); color: var(--red); }
+  .theme-yellow .btn { background: var(--red); color: var(--vanilla); }
+  .theme-slate .btn { background: var(--yellow); color: var(--slate); }
+  .dots { display: flex; justify-content: center; gap: 8px; width: max-content; margin: -8px auto 18px; background: var(--vanilla); padding: 7px 14px; border-radius: 20px; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--slate); opacity: .35; cursor: pointer; }
+  .dots i.on { opacity: 1; background: var(--red); }
+  .soon { position: absolute; top: 22px; right: -46px; background: var(--vanilla); color: var(--red); font-weight: bold; letter-spacing: 3px;
+          padding: 6px 56px; transform: rotate(35deg); border: 2px solid var(--red); font-family: var(--serif); z-index: 2; }
+  .promo .soon { top: 14px; right: -54px; font-size: 11px; padding: 3px 54px; }
+  .promo.has-soon b { padding-right: 46px; }
+  .soon-big { display: inline-block; background: var(--vanilla); color: var(--red); border: 3px solid var(--red); border-radius: 8px;
+              font-family: var(--serif); font-size: 26px; font-weight: bold; letter-spacing: 4px; padding: 6px 18px; }
+
+  /* ---------- карточки ---------- */
+  .promos, .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  .promo { position: relative; overflow: hidden; border-radius: 12px; padding: 16px; min-height: 180px; display: flex; flex-direction: column; gap: 6px; border: 2px solid var(--slate); }
+  .promo.link { cursor: pointer; } .promo.link:hover { transform: translateY(-3px); }
+  .promo b { font-family: var(--serif); font-size: 19px; }
+  .promo img { height: 90px; object-fit: contain; align-self: flex-end; margin-top: auto; }
+  .promo .emo { font-size: 56px; align-self: flex-end; margin-top: auto; }
+  .card { background: var(--card); border: 2px solid var(--slate); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; transition: transform .15s; }
+  .card:hover { transform: translateY(-3px); }
+  .card .pic { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 80px; overflow: hidden; }
+  .card .pic img { width: 100%; height: 100%; object-fit: contain; }
+  .card .pic img.fill { object-fit: cover; object-position: 50% 45%; border-radius: 10px; }
+  .card b { font-family: var(--serif); font-size: 18px; color: var(--red); }
+  .card .desc { font-size: 13px; flex: 1; }
+  .card .price { font-weight: bold; font-size: 19px; color: var(--red); }
+  .tabs { margin: 10px 0 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .tabs button.on { background: var(--red); }
+  .cta { text-align: center; background: var(--card); border: 2px dashed var(--red); border-radius: 12px; padding: 22px; margin-top: 26px; }
+
+  /* ---------- попап блюда ---------- */
+  .overlay { position: fixed; inset: 0; background: rgba(30,40,45,.65); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+  .dish { position: relative; display: flex; align-items: center; width: min(900px, 100%); }
+  .dish-pic { flex: 0 0 440px; width: 440px; height: 440px; border-radius: 50%; background: var(--yellow); margin-right: -200px; z-index: 1;
+              display: flex; align-items: center; justify-content: center; font-size: 150px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .dish-pic img { max-width: 90%; max-height: 90%; object-fit: contain; }
+  .dish-pic img.fill { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; object-position: 50% 45%; border-radius: 50%; }
+  .dish-pic.pizza-pic { background: none; box-shadow: none; }
+  .dish-pic img.pizza { max-width: 100%; max-height: 100%; width: 100%; filter: drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
+  .dish-info { flex: 1; z-index: 2; background: var(--vanilla); border: 4px solid var(--red); border-radius: 14px; padding: 28px 28px 28px 230px;
+               min-height: 340px; box-shadow: 0 8px 24px rgba(0,0,0,.35); position: relative; }
+  .dish-info h2 { margin: 0 0 12px; font-size: 30px; }
+  .dish-info .lbl { font-weight: bold; text-transform: uppercase; font-size: 12px; letter-spacing: 2px; margin: 12px 0 4px; }
+  .dish-info .big-price { font-family: var(--serif); font-size: 34px; color: var(--red); margin: 14px 0; }
+  .dish-info .buy { display: flex; gap: 10px; align-items: center; }
+  .dish-info .buy input { width: 64px; }
+  .close { position: absolute; top: 8px; right: 10px; background: transparent; color: var(--red); font-size: 28px; padding: 0 8px; }
+  @media (max-width: 760px) {
+    .dish { flex-direction: column; }
+    .dish-pic { flex-basis: 280px; width: 280px; height: 280px; margin: 0 0 -140px; }
+    .dish-info { padding: 160px 20px 24px; width: 100%; }
+    .slide { flex-direction: column; text-align: center; padding: 22px 16px; }
+    .slide img.pic { max-width: 70%; height: 170px; }
+    header .logo img { height: 70px; }
+    .carousel .arrow { width: 34px; height: 34px; }
+  }
+
+  /* ---------- колесо ---------- */
+  .wheel-wrap { background: var(--card); border: 2px solid var(--slate); border-radius: 14px; padding: 18px; text-align: center; }
+  .wheel-box { position: relative; width: 320px; height: 320px; margin: 16px auto; }
+  #wheel { width: 320px; height: 320px; transition: transform 4.5s cubic-bezier(.12,.6,.1,1); filter: drop-shadow(0 4px 8px rgba(0,0,0,.3)); }
+  .pointer { position: absolute; top: -10px; left: 50%; margin-left: -15px; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 30px solid var(--red); z-index: 2; }
+  .coupon { display: inline-block; border: 2px dashed var(--red); border-radius: 8px; padding: 8px 14px; margin: 4px; background: var(--vanilla); }
+  main > h2, main > h3 { background: var(--vanilla); display: inline-block; padding: 4px 14px; border-radius: 8px; }
+  header .ghost { background: var(--vanilla); }
+  .wheel-wrap { background: rgba(255,243,176,.93); }
+  #map { height: 380px; border-radius: 12px; border: 3px solid var(--slate); margin: 12px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="checker"></div>
+  <div class="top">
+    <a class="logo" href="#home"><img src="img/logo.webp" alt="Supercalifragilisticexpialidocious Pizzeria"></a>
+    <span class="user">
+      <span id="who"></span>
+      <a href="#login" id="loginLink" class="btn">Войти</a>
+      <button id="logoutBtn" class="ghost" hidden>Выйти</button>
+    </span>
+  </div>
+  <nav><div class="in">
+    <a href="#home" data-p="home">Главная</a>
+    <a href="#menu" data-p="menu">Меню</a>
+    <a href="#promo" data-p="promo">Акции 🎡</a>
+    <a href="#cart" data-p="cart" id="cartLink" hidden>Корзина</a>
+    <a href="#orders" data-p="orders" id="ordersLink" hidden>Мои заказы</a>
+    <a href="#about" data-p="about">О нас</a>
+    <a href="#admin" data-p="admin" id="adminLink" hidden>Управление</a>
+  </div></nav>
+</header>
+<div id="msg"></div>
+<main id="view"></main>
+<footer>
+  <div class="checker" style="margin: 0 -20px 18px"></div>
+  <div><b>Supercalifragilisticexpialidocious Pizzeria</b> · Москва, Веерная улица, 30к6 · Доставка по городу</div>
+  <div id="footReg" style="margin-top:12px"></div>
+  <div style="margin-top:12px;font-size:12px"><a href="/swagger-ui.html">API (для разработчиков)</a></div>
+</footer>
+<div id="modalRoot"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = n => Number(n).toLocaleString('ru-RU') + ' ₽';
+const ADDRESS = 'Москва, Веерная улица, 30к6';
+const EMOJI = { 'Пицца': '🍕', 'Закуски': '🍟', 'Напитки': '🥤', 'Десерты': '🍰', 'Мерч': '🧸' };
+const PAY = { CARD: 'Картой курьеру', CASH: 'Наличными', ONLINE: 'Онлайн' };
+// фото и состав блюд (по названию); для блюд без фото показывается эмодзи категории
+const DISH = {
+  'Четыре сыра':       { img: 'pizza-cheese',    pizza: true, comp: 'Моцарелла, чеддер, сливочный соус' },
+  'Вегетарианская':    { img: 'pizza-veggie',    pizza: true, comp: 'Шампиньоны, болгарский перец, томаты, красный лук, брынза, моцарелла' },
+  'Гавайская':         { img: 'pizza-hawaii',    pizza: true, comp: 'Куриное филе, ананас, моцарелла, сливочный соус' },
+  'Мясная':            { img: 'pizza-meat',      pizza: true, comp: 'Пепперони, салями, говядина, ветчина, моцарелла' },
+  'Пепперони':         { img: 'pizza-pepperoni', pizza: true, comp: 'Пепперони, моцарелла, томатный соус' },
+  'Маргарита':         { img: 'pizza-margherita', pizza: true, comp: 'Томатный соус, свежие томаты, моцарелла, орегано' },
+  'Coca-Cola 0.5 л':   { img: 'drink-cola',      comp: 'Газированный напиток Coca-Cola' },
+  'Лимонад домашний 0.4 л': { img: 'drink-lemonade', comp: 'Лимон, мята, лёд, голубой сироп' },
+  'Чизкейк':           { img: 'dessert-cheesecake', comp: 'Сливочный сыр, песочная основа' },
+  'Тирамису':          { img: 'dessert-tiramisu',   comp: 'Маскарпоне, савоярди, кофе, какао' },
+  'Картофель фри':     { img: 'fries',    comp: 'Картофель, соль. Порция 150 г' },
+  'Куриные наггетсы':  { img: 'nuggets',  comp: 'Куриное филе в хрустящей панировке, 9 штук, соус на выбор' },
+  'Брелок «Бонни»':    { img: 'merch-bonnie' },
+  'Брелок «Фредди с шариком»': { img: 'merch-freddy' },
+};
+const imgOf = p => DISH[p.productName] ? `img/${DISH[p.productName].img}.webp` : null;
+
+// ---------- акции (одни и те же данные для карусели и страницы «Акции») ----------
+const PROMOS = [
+  { title: 'Горячая пицца за 30 минут', text: 'Тонкое тесто, настоящая моцарелла и дровяная печь. Не успеем — пицца бесплатно!', theme: 'red', img: 'pizza-pepperoni', link: '#menu', btn: 'Смотреть меню' },
+  { title: 'Колесо удачи', text: 'Крутите раз в день и выигрывайте купон на скидку до 20%!', theme: 'yellow', emoji: '🎡', link: '#promo', btn: 'Крутить колесо' },
+  { title: 'Коллаборация с «Пять ночей с Фредди»', text: 'Эксклюзивные брелки Бонни и Фредди — только у нас. Заходите в мерч!', theme: 'slate', img: 'promo-fnaf', poster: true, link: '#merch', btn: 'Смотреть мерч' },
+  { title: 'Коллаборация с «Южным парком»', text: 'Что-то очень грубое и очень вкусное готовится на нашей кухне…', theme: 'red', img: 'promo-southpark', poster: true, soon: true },
+  { title: '2 пиццы по цене 1,5', text: 'Каждый вторник на всё меню.', theme: 'yellow', img: 'pizza-cheese', link: '#menu', btn: 'Выбрать пиццу' },
+  { title: 'Скидка 15% на самовывоз', text: 'Заберите заказ сами по адресу Веерная улица, 30к6 и сэкономьте.', theme: 'slate', img: 'pizza-hawaii', link: '#about', btn: 'Как нас найти' },
+  { title: 'Напиток в подарок', text: 'При заказе от 1500 ₽ — лимонад 0.4 л бесплатно.', theme: 'yellow', emoji: '🥤' },
+  { title: 'Счастливые часы', text: 'С 14:00 до 16:00 — картофель фри за полцены.', theme: 'red', img: 'fries', link: '#menu', btn: 'В меню' },
+  { title: 'Именинникам −20%', text: 'В день рождения и 3 дня после — покажите паспорт курьеру.', theme: 'slate', emoji: '🎂' },
+];
+const pic = p => p.img ? `<img class="pic ${p.poster ? 'poster' : ''}" src="img/${p.img}.webp" alt="">` : `<div class="big">${p.emoji || ''}</div>`;
+function slideHtml(p) {
+  return `<div class="slide theme-${p.theme}">${p.soon ? '<div class="soon">СКОРО</div>' : ''}
+    <div class="txt"><h2>${esc(p.title)}</h2><p>${esc(p.text)}</p>
+      ${p.soon ? '<span class="soon-big">СКОРО</span>' : (p.link ? `<a class="btn" href="${p.link}">${esc(p.btn || 'Подробнее')}</a>` : '')}</div>${pic(p)}</div>`;
+}
+function promoCardHtml(p) {
+  const small = p.img ? `<img src="img/${p.img}.webp" alt="" ${p.poster ? 'style="height:110px;border-radius:6px"' : ''}>` : `<div class="emo">${p.emoji || ''}</div>`;
+  return `<div class="promo theme-${p.theme} ${p.soon ? 'has-soon' : ''} ${p.link && !p.soon ? 'link' : ''}" ${p.link && !p.soon ? `onclick="location.hash='${p.link}'"` : ''}>
+    ${p.soon ? '<div class="soon">СКОРО</div>' : ''}<b>${esc(p.title)}</b><span>${esc(p.text)}</span>
+    ${p.soon ? '<span class="soon-big" style="align-self:flex-start;font-size:18px">СКОРО</span>' : ''}${small}</div>`;
+}
+
+let session = JSON.parse(localStorage.getItem('session') || 'null');
+let products = [], categories = [], carouselTimer = null, flash = null;
+
+function say(text, ok) { $('#msg').innerHTML = text ? `<div class="${ok ? 'ok' : 'err'}">${esc(text)}</div>` : ''; }
+async function api(method, url, body) {
+  const headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (session) headers['Authorization'] = 'Bearer ' + session.token;
+  const res = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (res.status === 401 && session) { logout(); throw new Error('Сессия истекла, войдите заново'); }
+  const text = await res.text();
+  let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) {}
+  if (!res.ok) throw new Error((data && data.message) || ('Ошибка ' + res.status));
+  return data;
+}
+function logout() { session = null; localStorage.removeItem('session'); refreshNav(); go('home'); }
+$('#logoutBtn').onclick = logout;
+const go = p => { if (location.hash === '#' + p) route(); else location.hash = '#' + p; };
+const isStaff = () => session && ['admin', 'manager'].includes(session.role);
+function refreshNav() {
+  const on = !!session;
+  $('#who').textContent = on ? `👤 ${session.username}` : '';
+  $('#logoutBtn').hidden = !on; $('#loginLink').hidden = on;
+  $('#cartLink').hidden = !on; $('#ordersLink').hidden = !on; $('#adminLink').hidden = !isStaff();
+  $('#footReg').innerHTML = on ? '' : '<a class="btn" style="background:var(--yellow);color:var(--slate)" href="#login">Зарегистрироваться</a>';
+}
+async function loadMenu() {
+  [products, categories] = await Promise.all([api('GET', '/api/products?size=200'), api('GET', '/api/categories')]);
+}
+const catName = id => (categories.find(c => c.categoryId === id) || {}).categoryName || '';
+const prodById = id => products.find(p => p.productId === id);
+const prodName = id => (prodById(id) || {}).productName || ('Блюдо #' + id);
+const emojiOf = p => EMOJI[catName(p.categoryId)] || '🍽️';
+
+// ---------- карточка товара и всплывающее окно ----------
+function productCard(p) {
+  const src = imgOf(p);
+  return `<div class="card" onclick="openDish(${p.productId})">
+    <div class="pic">${src ? `<img class="${(DISH[p.productName] || {}).fill ? 'fill' : ''}" src="${src}" alt="${esc(p.productName)}" loading="lazy">` : emojiOf(p)}</div>
+    <b>${esc(p.productName)}</b><div class="desc">${esc((DISH[p.productName] || {}).comp || p.description)}</div>
+    <div class="price">${money(p.price)}</div>
+    <button onclick="event.stopPropagation(); quickAdd(${p.productId})" ${p.stock < 1 ? 'disabled' : ''}>${p.stock < 1 ? 'Нет в наличии' : 'В корзину'}</button></div>`;
+}
+function openDish(id) {
+  const p = prodById(id); if (!p) return;
+  const d = DISH[p.productName] || {}, src = imgOf(p);
+  $('#modalRoot').innerHTML = `<div class="overlay" onclick="if(event.target===this)closeDish()">
+    <div class="dish">
+      <div class="dish-pic ${d.pizza ? 'pizza-pic' : ''}">${src ? `<img class="${d.pizza ? 'pizza' : d.fill ? 'fill' : ''}" src="${src}" alt="${esc(p.productName)}">` : emojiOf(p)}</div>
+      <div class="dish-info">
+        <button class="close" onclick="closeDish()" title="Закрыть">×</button>
+        <h2>${esc(p.productName)}</h2>
+        <div class="lbl">Состав</div><div>${esc(d.comp || p.description || '—')}</div>
+        ${d.comp && p.description ? `<div class="lbl">Описание</div><div>${esc(p.description)}</div>` : ''}
+        <div class="big-price">${money(p.price)}</div>
+        <div class="buy"><input type="number" min="1" max="${Math.max(p.stock, 1)}" value="1" id="mq">
+          <button onclick="addToCart(${p.productId}, +$('#mq').value, true)" ${p.stock < 1 ? 'disabled' : ''}>${p.stock < 1 ? 'Нет в наличии' : 'В корзину'}</button></div>
+      </div></div></div>`;
+  document.body.style.overflow = 'hidden';
+}
+function closeDish() { $('#modalRoot').innerHTML = ''; document.body.style.overflow = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDish(); });
+const quickAdd = id => addToCart(id, 1, false);
+async function addToCart(id, qty, fromModal) {
+  if (!session) { closeDish(); say('Чтобы заказать, войдите или зарегистрируйтесь'); go('login'); return; }
+  try { await api('POST', '/api/cart/items', { productId: id, quantity: qty }); if (fromModal) closeDish(); say('Добавлено в корзину', true); }
+  catch (e) { say(e.message); }
+}
+
+// ---------- ГЛАВНАЯ ----------
+let slideIdx = 0;
+function showSlide(i) {
+  slideIdx = (i + PROMOS.length) % PROMOS.length;
+  $('#track').style.transform = `translateX(-${slideIdx * 100}%)`;
+  document.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === slideIdx));
+}
+function startCarousel() {
+  clearInterval(carouselTimer);
+  carouselTimer = setInterval(() => { if (!$('#track')) return clearInterval(carouselTimer); if (!document.querySelector('.carousel:hover')) showSlide(slideIdx + 1); }, 6000);
+}
+async function viewHome() {
+  await loadMenu();
+  const popular = products.filter(p => p.popular);
+  $('#view').innerHTML = `
+    <div class="carousel">
+      <button class="arrow" onclick="showSlide(slideIdx - 1)" title="Назад">‹</button>
+      <div class="viewport"><div class="track" id="track">${PROMOS.map(slideHtml).join('')}</div></div>
+      <button class="arrow" onclick="showSlide(slideIdx + 1)" title="Вперёд">›</button>
+    </div>
+    <div class="dots">${PROMOS.map((_, i) => `<i onclick="showSlide(${i})"></i>`).join('')}</div>
+    <h2>Популярное</h2>
+    <div class="grid">${popular.map(productCard).join('') || '<p>Скоро здесь появятся хиты!</p>'}</div>
+    ${session ? '' : `<div class="cta"><h2 style="margin-top:0">Закажите быстрее</h2><p>Зарегистрируйтесь, чтобы оформлять заказы и следить за их статусом.</p>
+      <a class="btn" href="#login">Зарегистрироваться</a></div>`}`;
+  showSlide(0); startCarousel();
+}
+
+// ---------- МЕНЮ ----------
+async function viewMenu(catId) {
+  await loadMenu();
+  const cats = categories.filter(c => c.categoryName !== 'Мерч');
+  const list = products.filter(p => catName(p.categoryId) !== 'Мерч' && (!catId || p.categoryId == catId));
+  $('#view').innerHTML = `<h2>Меню</h2>
+    <div class="tabs"><button class="${catId ? 'ghost' : 'on'}" onclick="viewMenu()">Всё меню</button>
+      ${cats.map(c => `<button class="${c.categoryId == catId ? 'on' : 'ghost'}" onclick="viewMenu(${c.categoryId})">${EMOJI[c.categoryName] || ''} ${esc(c.categoryName)}</button>`).join('')}</div>
+    <div class="grid">${list.map(productCard).join('') || '<p>Здесь пока пусто</p>'}</div>`;
+}
+
+// ---------- МЕРЧ ----------
+async function viewMerch() {
+  await loadMenu();
+  const list = products.filter(p => catName(p.categoryId) === 'Мерч');
+  $('#view').innerHTML = `<h2>Мерч · коллаборация с «Пять ночей с Фредди»</h2>
+    <div class="slide theme-slate" style="border-radius:16px;min-height:0;margin-bottom:18px"><div class="txt">
+      <h2 style="font-size:26px">Эксклюзивные брелки</h2><p>Лимитированная серия к коллаборации. Добавляйте в корзину вместе с пиццей!</p></div>
+      <img class="pic poster" style="height:170px" src="img/promo-fnaf.webp" alt=""></div>
+    <div class="grid">${list.map(productCard).join('') || '<p>Мерч скоро появится</p>'}</div>`;
+}
+
+// ---------- АКЦИИ + КОЛЕСО ----------
+const WHEEL = [0, 5, 10, 5, 15, 0, 10, 20];
+const WHEEL_COLORS = ['#335C67', '#E09F3E', '#9E2A2B', '#E09F3E', '#9E2A2B', '#335C67', '#9E2A2B', '#E09F3E'];
+function wheelSvg() {
+  const n = WHEEL.length, c = 150, r = 146; let out = '';
+  for (let i = 0; i < n; i++) {
+    const a0 = i / n * 2 * Math.PI - Math.PI / 2, a1 = (i + 1) / n * 2 * Math.PI - Math.PI / 2, am = (a0 + a1) / 2;
+    const p = (a, rad) => `${(c + rad * Math.cos(a)).toFixed(1)} ${(c + rad * Math.sin(a)).toFixed(1)}`;
+    const dark = WHEEL_COLORS[i] === '#E09F3E';
+    out += `<path d="M${c} ${c} L${p(a0, r)} A${r} ${r} 0 0 1 ${p(a1, r)} Z" fill="${WHEEL_COLORS[i]}" stroke="#FFF3B0" stroke-width="3"/>`;
+    out += `<text transform="translate(${p(am, 100)}) rotate(${am * 180 / Math.PI + 90})" text-anchor="middle" dominant-baseline="middle"
+            font-size="21" font-weight="bold" fill="${dark ? '#335C67' : '#FFF3B0'}">${WHEEL[i] ? '−' + WHEEL[i] + '%' : '😔'}</text>`;
+  }
+  return `<svg id="wheel" viewBox="0 0 300 300">${out}<circle cx="150" cy="150" r="18" fill="#FFF3B0" stroke="#335C67" stroke-width="4"/></svg>`;
+}
+function renderCoupons(st) {
+  $('#couponsBox').innerHTML = st.coupons.length
+    ? st.coupons.map(c => `<span class="coupon"><b>${esc(c.code)}</b> — скидка ${c.discountPercent}%<br><small>до ${new Date(c.expiresAt).toLocaleDateString('ru-RU')}</small></span>`).join('')
+    : '<p>Пока нет действующих купонов</p>';
+}
+async function viewPromo() {
+  $('#view').innerHTML = `<h2>Акции</h2>
+    <div class="wheel-wrap"><h3 style="margin-top:0">🎡 Колесо удачи</h3>
+      <p>Крутите раз в день и выигрывайте купон на скидку до 20%! Купон действует 7 дней и применяется в корзине.</p>
+      <div class="wheel-box"><div class="pointer"></div>${wheelSvg()}</div>
+      <button id="spinBtn" style="font-size:18px;padding:10px 28px">Крутить!</button>
+      <div id="spinResult" style="margin-top:12px;font-size:18px;min-height:24px"></div>
+      <h3>Мои купоны</h3><div id="couponsBox">${session ? '' : '<p>Войдите, чтобы увидеть свои купоны</p>'}</div>
+    </div>
+    <h2>Акции для всех</h2>
+    <div class="promos">${PROMOS.map(promoCardHtml).join('')}</div>`;
+  const btn = $('#spinBtn');
+  if (!session) { btn.textContent = 'Войти, чтобы крутить'; btn.onclick = () => go('login'); return; }
+  const st = await api('GET', '/api/coupons/status');
+  renderCoupons(st);
+  if (!st.canSpin) { btn.disabled = true; btn.textContent = 'Сегодня вы уже крутили — приходите завтра'; return; }
+  btn.onclick = async () => {
+    btn.disabled = true;
+    try {
+      const r = await api('POST', '/api/coupons/spin');
+      const idx = WHEEL.map((v, i) => v === r.discountPercent ? i : -1).filter(i => i >= 0);
+      const i = idx[Math.floor(Math.random() * idx.length)], seg = 360 / WHEEL.length;
+      $('#wheel').style.transform = `rotate(${360 * 6 + (360 - (i + 0.5) * seg)}deg)`;
+      setTimeout(async () => {
+        $('#spinResult').innerHTML = r.coupon
+          ? `🎉 Вы выиграли скидку <b>${r.discountPercent}%</b>! Код: <b>${esc(r.coupon.code)}</b>`
+          : '😔 В этот раз без выигрыша. Попробуйте завтра!';
+        btn.textContent = 'Приходите завтра';
+        renderCoupons(await api('GET', '/api/coupons/status'));
+      }, 4700);
+    } catch (e) { say(e.message); btn.disabled = false; }
+  };
+}
+
+// ---------- ВХОД / РЕГИСТРАЦИЯ ----------
+function viewLogin() {
+  $('#view').innerHTML = `<h2>Вход и регистрация</h2>
+    <fieldset><legend>Вход</legend>
+      <input id="lu" placeholder="Логин"> <input id="lp" type="password" placeholder="Пароль">
+      <button id="loginBtn">Войти</button>
+      <p style="font-size:13px">Тестовые: user / user123, manager / manager123, admin / admin123</p></fieldset>
+    <fieldset><legend>Регистрация</legend>
+      <input id="ru" placeholder="Логин (от 3 символов)"> <input id="rp" type="password" placeholder="Пароль (от 4)">
+      <input id="rph" placeholder="Телефон"> <button id="regBtn">Зарегистрироваться</button></fieldset>`;
+  $('#loginBtn').onclick = () => login($('#lu').value, $('#lp').value).catch(e => say(e.message));
+  $('#regBtn').onclick = async () => {
+    try { await api('POST', '/api/auth/register', { username: $('#ru').value, password: $('#rp').value, phone: $('#rph').value });
+          await login($('#ru').value, $('#rp').value); } catch (e) { say(e.message); }
+  };
+}
+async function login(username, password) {
+  const r = await api('POST', '/api/auth/login', { username, password });
+  session = { token: r.token, username: r.username, role: r.role };
+  localStorage.setItem('session', JSON.stringify(session));
+  refreshNav(); flash = ['Добро пожаловать, ' + r.username + '!', true]; go('menu');
+}
+
+// ---------- КОРЗИНА (только для вошедших) ----------
+async function viewCart() {
+  if (!session) { say('Корзина доступна после регистрации'); go('login'); return; }
+  await loadMenu();
+  const [cart, st] = await Promise.all([api('GET', '/api/cart'), api('GET', '/api/coupons/status')]);
+  window.cartTotal = cart.total; window.cartCoupons = st.coupons;
+  $('#view').innerHTML = `<h2>Корзина</h2>` + (cart.items.length ? `
+    <table><tr><th>Блюдо</th><th>Цена</th><th>Кол-во</th><th>Сумма</th><th></th></tr>
+    ${cart.items.map(i => { const p = prodById(i.productId), src = p && imgOf(p);
+      return `<tr><td>${src ? `<img class="thumb" src="${src}" alt="">` : ''}${esc(prodName(i.productId))}</td><td>${money(i.unitPrice)}</td>
+      <td><input type="number" min="1" value="${i.quantity}" style="width:56px" onchange="setQty(${i.cartItemId}, this.value)"></td>
+      <td>${money(i.subtotal)}</td><td><button class="ghost" onclick="removeItem(${i.cartItemId})">Убрать</button></td></tr>`; }).join('')}
+    <tr><td colspan="3"><b>Итого</b></td><td colspan="2"><b>${money(cart.total)}</b></td></tr></table>
+    <fieldset><legend>Оформление заказа</legend>
+      <p>Оплата: <select id="pay">${Object.entries(PAY).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></p>
+      <p>Адрес доставки: <input id="addr" size="40" placeholder="Улица, дом, квартира"></p>
+      <p>Телефон: <input id="ph" placeholder="+7..."></p>
+      <p>Купон: <select id="coupon" onchange="previewTotal()"><option value="">Без купона</option>
+        ${st.coupons.map(c => `<option value="${esc(c.code)}">${esc(c.code)} (−${c.discountPercent}%)</option>`).join('')}</select>
+        ${st.coupons.length ? '' : '<small>Купоны можно выиграть на странице <a href="#promo">Акции</a></small>'}</p>
+      <p id="totalPreview"><b>К оплате: ${money(cart.total)}</b></p>
+      <button onclick="checkout()">Заказать</button></fieldset>`
+    : '<p>Корзина пуста. <a href="#menu">Выбрать блюда</a></p>');
+}
+function previewTotal() {
+  const c = (window.cartCoupons || []).find(x => x.code === $('#coupon').value);
+  const total = c ? window.cartTotal * (100 - c.discountPercent) / 100 : window.cartTotal;
+  $('#totalPreview').innerHTML = `<b>К оплате: ${money(total)}</b>` + (c ? ` <small>(скидка ${c.discountPercent}%)</small>` : '');
+}
+async function setQty(id, q) { try { await api('PUT', '/api/cart/items/' + id, { quantity: +q }); } catch (e) { say(e.message); } viewCart(); }
+async function removeItem(id) { try { await api('DELETE', '/api/cart/items/' + id); viewCart(); } catch (e) { say(e.message); } }
+async function checkout() {
+  try {
+    const o = await api('POST', '/api/orders', { paymentMethod: $('#pay').value, deliveryAddress: $('#addr').value, deliveryPhone: $('#ph').value, couponCode: $('#coupon').value || null });
+    flash = [`Заказ ${o.orderNumber} принят! Сумма ${money(o.totalAmount)}. Скоро привезём.`, true]; go('orders');
+  } catch (e) { say(e.message); }
+}
+
+// ---------- ЗАКАЗЫ ----------
+const STATUS = { NEW: 'Принят', PAID: 'Оплачен', SHIPPED: 'Едет к вам', DELIVERED: 'Доставлен', CANCELLED: 'Отменён' };
+function ordersTable(orders, manage) {
+  return orders.length ? `<table><tr><th>№</th><th>Дата</th><th>Состав</th><th>Сумма</th><th>Доставка</th><th>Статус</th></tr>
+    ${orders.map(o => `<tr><td>${esc(o.orderNumber)}${manage ? '<br>клиент #' + o.userId : ''}</td>
+      <td>${new Date(o.orderDate).toLocaleString('ru-RU')}</td>
+      <td>${o.items.map(i => esc(i.productName) + ' × ' + i.quantity).join('<br>')}</td>
+      <td>${money(o.totalAmount)}${o.discountAmount > 0 ? `<br><small>скидка −${money(o.discountAmount)} (${esc(o.couponCode)})</small>` : ''}<br><small>${PAY[o.paymentMethod] || esc(o.paymentMethod)}</small></td>
+      <td>${esc(o.deliveryAddress)}<br>${esc(o.deliveryPhone)}</td>
+      <td>${manage ? `<select onchange="setStatus(${o.orderId}, this.value)">${Object.entries(STATUS).map(([k, v]) =>
+          `<option value="${k}" ${k === o.status ? 'selected' : ''}>${v}</option>`).join('')}</select>` : (STATUS[o.status] || o.status)}</td></tr>`).join('')}</table>`
+    : '<p>Заказов пока нет</p>';
+}
+async function viewOrders() {
+  if (!session) { go('login'); return; }
+  $('#view').innerHTML = '<h2>Мои заказы</h2>' + ordersTable(await api('GET', '/api/orders/my'), false);
+}
+async function setStatus(id, status) {
+  try { await api('PUT', `/api/orders/${id}/status?status=${status}`); say('Статус обновлён', true); } catch (e) { say(e.message); }
+}
+
+// ---------- О НАС + КАРТА ----------
+function loadLeaflet() {
+  if (window.L) return Promise.resolve();
+  return new Promise((ok, fail) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet';
+    css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(css);
+    const js = document.createElement('script'); js.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+    js.onload = ok; js.onerror = () => fail(new Error('Leaflet not loaded')); document.head.appendChild(js);
+  });
+}
+// ищет адрес через геокодер OpenStreetMap (Nominatim), результат запоминается в браузере
+async function geocode() {
+  try { const c = JSON.parse(localStorage.getItem('geo') || 'null'); if (c && c.addr === ADDRESS) return c; } catch (e) {}
+  for (const q of [ADDRESS, 'Москва, Веерная улица, 30 корпус 6', 'Москва, Веерная улица, 30', 'Москва, Веерная улица']) {
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=ru&q=' + encodeURIComponent(q));
+    const j = await r.json();
+    if (j.length) { const hit = { addr: ADDRESS, lat: +j[0].lat, lon: +j[0].lon, exact: q === ADDRESS || q.includes('30') };
+                    localStorage.setItem('geo', JSON.stringify(hit)); return hit; }
+  }
+  return null;
+}
+async function initMap() {
+  const el = $('#map'); if (!el) return;
+  try {
+    await loadLeaflet();
+    const map = L.map(el).setView([55.7558, 37.6173], 10);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+    const hit = await geocode();
+    if (!hit) { $('#mapNote').textContent = 'Не удалось найти адрес на карте — воспользуйтесь кнопками ниже.'; return; }
+    map.setView([hit.lat, hit.lon], 17);
+    L.marker([hit.lat, hit.lon]).addTo(map).bindPopup('<b>Supercalifragilisticexpialidocious Pizzeria</b><br>' + ADDRESS).openPopup();
+    if (!hit.exact) $('#mapNote').textContent = 'Точный номер дома на карте не найден, показана улица.';
+  } catch (e) { el.innerHTML = '<p style="padding:16px">Карта не загрузилась. Воспользуйтесь кнопками ниже.</p>'; }
+}
+function viewAbout() {
+  const q = encodeURIComponent(ADDRESS);
+  $('#view').innerHTML = `<h2>О нас</h2>
+    <p>Пиццерия «Supercalifragilisticexpialidocious» — это семейное заведение в стиле американского дайнера 50-х: красные диваны,
+    чёрно-белый кафель и пицца, которую хочется есть, даже если название вы произнести не смогли. Тесто отдыхает 48 часов,
+    соус мы делаем из спелых томатов, а сыр берём только свежий. Мы печём в дровяной печи и привозим заказ горячим — обычно за 30 минут.</p>
+    <p>Мы любим своих гостей и каждый день стараемся, чтобы вам захотелось вернуться.</p>
+    <h2>Контакты</h2>
+    <ul>
+      <li>📍 Адрес: г. Москва, Веерная улица, 30к6</li>
+      <li>📞 Телефон: +7 (000) 000-00-00</li>
+      <li>✉️ Почта: hello@supercali.example</li>
+      <li>🕒 Работаем ежедневно с 10:00 до 23:00</li>
+    </ul>
+    <h2>Как нас найти</h2>
+    <div id="map"></div><div id="mapNote" style="font-size:13px"></div>
+    <p><a class="btn" target="_blank" rel="noopener" href="https://yandex.ru/maps/?text=${q}">Яндекс Карты</a>
+       <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">Google Maps</a>
+       <a class="btn" target="_blank" rel="noopener" href="https://2gis.ru/moscow/search/${q}">2ГИС</a></p>`;
+  initMap();
+}
+
+// ---------- УПРАВЛЕНИЕ ----------
+async function viewAdmin() {
+  if (!isStaff()) { say('Нет доступа'); go('home'); return; }
+  await loadMenu();
+  const orders = await api('GET', '/api/orders?size=100');
+  $('#view').innerHTML = `<h2>Управление</h2>
+    <fieldset><legend>Новое блюдо</legend>
+      <input id="np" placeholder="Название"> <input id="nd" placeholder="Описание">
+      <input id="nc" type="number" step="0.01" placeholder="Цена" style="width:90px">
+      <input id="ns" type="number" placeholder="Остаток" style="width:80px">
+      <select id="ncat"><option value="">Без категории</option>${categories.map(c => `<option value="${c.categoryId}">${esc(c.categoryName)}</option>`).join('')}</select>
+      <label><input type="checkbox" id="npop"> популярное</label>
+      <button onclick="createProduct()">Добавить</button></fieldset>
+    <fieldset><legend>Новая категория</legend><input id="ncn" placeholder="Название"> <button onclick="createCategory()">Добавить</button></fieldset>
+    <h3>Блюда</h3>
+    <table><tr><th>Название</th><th>Цена</th><th>Остаток</th><th>Популярное</th><th></th></tr>
+    ${products.map(p => `<tr><td>${esc(p.productName)}</td><td>${money(p.price)}</td><td>${p.stock}</td>
+      <td><input type="checkbox" ${p.popular ? 'checked' : ''} onchange="togglePopular(${p.productId}, this.checked)"></td>
+      <td><button class="light" onclick="editProduct(${p.productId})">Цена/остаток</button>
+          <button onclick="deleteProduct(${p.productId})">Удалить</button></td></tr>`).join('')}</table>
+    <h3>Все заказы</h3>` + ordersTable(orders, true);
+}
+async function createProduct() {
+  try { await api('POST', '/api/products', { productName: $('#np').value, description: $('#nd').value, price: +$('#nc').value,
+          stock: +$('#ns').value, categoryId: $('#ncat').value ? +$('#ncat').value : null, popular: $('#npop').checked });
+        say('Блюдо добавлено', true); viewAdmin(); } catch (e) { say(e.message); }
+}
+async function createCategory() {
+  try { await api('POST', '/api/categories', { categoryName: $('#ncn').value, active: true }); say('Категория добавлена', true); viewAdmin(); }
+  catch (e) { say(e.message); }
+}
+async function editProduct(id) {
+  const p = products.find(x => x.productId === id);
+  const price = prompt('Новая цена', p.price); if (price === null) return;
+  const stock = prompt('Новый остаток', p.stock); if (stock === null) return;
+  try { await api('PUT', '/api/products/' + id, { ...p, price: +price, stock: +stock }); say('Сохранено', true); viewAdmin(); } catch (e) { say(e.message); }
+}
+async function togglePopular(id, value) {
+  const p = products.find(x => x.productId === id);
+  try { await api('PUT', '/api/products/' + id, { ...p, popular: value }); p.popular = value; say('Сохранено', true); } catch (e) { say(e.message); }
+}
+async function deleteProduct(id) {
+  if (!confirm('Удалить блюдо?')) return;
+  try { await api('DELETE', '/api/products/' + id); say('Удалено', true); viewAdmin(); } catch (e) { say(e.message); }
+}
+
+// ---------- роутер ----------
+async function route() {
+  clearInterval(carouselTimer); closeDish();
+  if (flash) { say(...flash); flash = null; } else say('');
+  const h = location.hash.slice(1) || 'home';
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('active', a.dataset.p === h));
+  window.scrollTo(0, 0);
+  try {
+    if (h === 'home') await viewHome(); else if (h === 'menu') await viewMenu();
+    else if (h === 'promo') await viewPromo(); else if (h === 'merch') await viewMerch();
+    else if (h === 'login') viewLogin(); else if (h === 'cart') await viewCart();
+    else if (h === 'orders') await viewOrders(); else if (h === 'about') viewAbout();
+    else if (h === 'admin') await viewAdmin();
+  } catch (e) { say(e.message); }
+}
+window.addEventListener('hashchange', route);
+refreshNav(); route();
+</script>
+</body>
+</html>
