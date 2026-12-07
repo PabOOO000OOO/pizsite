@@ -5,6 +5,11 @@ WORKDIR /app
 COPY pom.xml .
 COPY common ./common
 COPY api-gateway ./api-gateway
+COPY config-server ./config-server
+COPY eureka-server ./eureka-server
+COPY user-service ./user-service
+COPY catalog-service ./catalog-service
+COPY order-service ./order-service
 
 RUN mvn -pl api-gateway -am clean package -DskipTests -Dreactor.failIfMissing=false
 
