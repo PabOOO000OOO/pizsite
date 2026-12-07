@@ -13,7 +13,7 @@ COPY order-service ./order-service
 
 # 2. МАГИЯ: Оставляем в корневом pom.xml только модуль config-server
 # Эта команда удаляет блок <modules>...</modules> и вставляет новый только с одним модулем
-RUN sed -i '/<modules>/,/</modules>/d' pom.xml && \
+RUN sed -i '/<modules>/,/<\/modules>/d' pom.xml && \
     sed -i 's|</project>|<modules><module>config-server</module></modules></project>|' pom.xml
 
 # 3. Теперь собираем. Maven видит только один модуль и не ищет остальные.
