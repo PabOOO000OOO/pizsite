@@ -6,7 +6,7 @@ COPY pom.xml .
 COPY common ./common
 COPY api-gateway ./api-gateway
 
-RUN mvn -pl api-gateway -am clean package -DskipTests
+RUN mvn -pl api-gateway -am clean package -DskipTests -Dreactor.failIfMissing=false
 
 FROM eclipse-temurin:17-jre
 WORKDIR /app
