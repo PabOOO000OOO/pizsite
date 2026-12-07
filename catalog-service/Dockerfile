@@ -11,7 +11,10 @@ COPY user-service ./user-service
 COPY catalog-service ./catalog-service
 COPY order-service ./order-service
 
-RUN mvn -pl catalog-service -am clean package -DskipTests -Dreactor.failIfMissing=false
+RUN sed -i '/<modules>/,/<\/modules>/d' pom.xml && \
+    sed -i 's|</project>|<modules><module>common</module><module>user-service</module></modules></project>|' pom.xml
+
+RUN mvn -pl user-service -am clean package -DskipTests
 
 FROM eclipse-temurin:17-jre
 WORKDIR /app
