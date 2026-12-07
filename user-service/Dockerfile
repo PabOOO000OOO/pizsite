@@ -9,7 +9,7 @@ COPY common/pom.xml common/
 COPY user-service/pom.xml user-service/
 
 # 2. Скачиваем зависимости (это ускорит сборку при повторных деплоях)
-RUN mvn dependency:go-offline -B
+RUN mvn dependency:go-offline -B -Dreactor.failIfMissing=false
 
 # 3. Сначала собираем и устанавливаем common в локальный репозиторий контейнера
 RUN mvn -pl common clean install -DskipTests -B
