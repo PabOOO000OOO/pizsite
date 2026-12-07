@@ -1,0 +1,5 @@
+# Переопределения, когда сервисы запущены в docker-compose (профиль docker)
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka/
