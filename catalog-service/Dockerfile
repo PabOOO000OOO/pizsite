@@ -11,7 +11,6 @@ COPY user-service ./user-service
 COPY catalog-service ./catalog-service
 COPY order-service ./order-service
 
-RUN mvn -pl common clean install -DskipTests
 RUN mvn -pl catalog-service clean package -DskipTests
 
 FROM eclipse-temurin:17-jre
